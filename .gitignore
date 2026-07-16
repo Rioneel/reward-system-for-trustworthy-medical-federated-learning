@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+# Virtual env
+venv/
+.venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment
+.env
+
+# Data (keep demo, ignore real datasets)
+data/real/
+data/nih/
+data/chexpert/
+data/mimic/
+
+# Results (regeneratable)
+results/metrics/*.csv
+results/rewards/*.csv
+results/plots/*.png
+results/reports/*.md
+results/logs/*.log
+!results/**/.gitkeep
+
+# Model checkpoints
+*.pth
+*.pt
+*.ckpt
+
+# Misc
+.DS_Store
+Thumbs.db
+*.log

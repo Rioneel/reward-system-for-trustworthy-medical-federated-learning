@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    command: python run.py --mode api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./results:/app/results
+      - ./data/demo:/app/data/demo
+    environment:
+      - DEMO_MODE=true
+
+  dashboard:
+    build: .
+    command: python run.py --mode dashboard
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./results:/app/results
+      - ./data/demo:/app/data/demo
+    depends_on:
+      - api
+    environment:
+      - DEMO_MODE=true

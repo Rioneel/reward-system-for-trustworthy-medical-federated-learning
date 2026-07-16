@@ -1,0 +1,94 @@
+# ============================================================
+# Trustworthy Medical Federated Learning - Configuration
+# ============================================================
+
+project:
+  name: "Trustworthy Medical FL Reward System"
+  version: "1.0.0"
+  description: "Federated evaluation and reward simulation for medical imaging"
+
+# --- Data Settings ---
+data:
+  metadata_csv: "data/demo/demo_metadata.csv"
+  image_dir: "data/demo/sample_images"
+  image_size: 224
+  num_classes: 1  # binary classification (pneumonia detection)
+  demo_mode: true  # use synthetic data if real images unavailable
+  demo_num_patients: 500
+  demo_num_hospitals: 4
+
+# --- Model Settings ---
+model:
+  architecture: "densenet121"
+  pretrained: true
+  weights: "IMAGENET1K_V1"
+  # Set to path of a chest X-ray checkpoint if available, else null
+  medical_checkpoint: null
+  feature_dim: 1024  # DenseNet-121 feature dimension
+  device: "auto"  # auto, cpu, or cuda
+
+# --- Federated Simulation Settings ---
+federation:
+  num_rounds: 3
+  min_clients_per_round: 2
+  aggregation_strategy: "weighted_average"  # weighted_average, simple_average
+
+# --- Hospital Client Settings ---
+clients:
+  hospital_ids:
+    - "NIH_Hospital"
+    - "CheXpert_Clinic"
+    - "MIMIC_Medical"
+    - "Regional_Health"
+  batch_size: 32
+  send_predictions: true
+  send_features: false  # send feature embeddings to server
+
+# --- Bias / Fairness Evaluation ---
+bias:
+  protected_attributes:
+    - "sex"
+    - "age_group"
+  age_bins: [0, 30, 50, 70, 120]
+  age_labels: ["Young", "Middle", "Senior", "Elderly"]
+  fairness_metric: "auroc_gap"  # auroc_gap, demographic_parity
+  bias_lambda: 0.3  # weight for bias penalty in utility
+
+# --- Contribution Evaluation ---
+contribution:
+  method: "hybrid"  # utility, shapley, hybrid
+  shapley_num_permutations: 50  # for approximate Shapley
+  utility_weights:
+    performance: 0.35
+    fairness: 0.25
+    consistency: 0.20
+    data_quality: 0.20
+
+# --- Reward Engine ---
+rewards:
+  total_reward_pool: 10000.0  # total tokens/credits to distribute
+  base_reward_weight: 0.7
+  fairness_bonus_weight: 0.2
+  reliability_weight: 0.1
+  noise_penalty_threshold: 0.15  # penalize if prediction std > threshold
+  min_samples_threshold: 10  # penalize if client has fewer samples
+  reliability_penalty_factor: 0.5
+
+# --- API Settings ---
+api:
+  host: "0.0.0.0"
+  port: 8000
+  reload: true
+
+# --- Dashboard Settings ---
+dashboard:
+  port: 8501
+  theme: "light"
+
+# --- Logging ---
+logging:
+  level: "INFO"
+  log_file: "results/logs/simulation.log"
+  save_metrics: true
+  save_plots: true
+  results_dir: "results"
